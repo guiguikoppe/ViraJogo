@@ -1,0 +1,22 @@
+{
+  "name": "ViraJogo — jogos para todo mundo",
+  "short_name": "ViraJogo",
+  "description": "Jogos rápidos e desafiadores para jogar com amigos e família, em um só celular.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f6f2",
+  "theme_color": "#f7f6f2",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23235c45'/%3E%3Ctext x='96' y='132' font-size='110' text-anchor='middle' fill='%23ffffff' font-family='sans-serif'%3E%F0%9F%8E%B2%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

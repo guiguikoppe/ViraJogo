@@ -1,0 +1,319 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://virajogo.local/schema/games-2.0.0.json",
+  "title": "ViraJogo games.json",
+  "description": "Schema de validação do arquivo games.json do ViraJogo 2.0. Descreve metadados, configuração, jogos, baralhos e cartas padronizadas por tipo.",
+  "type": "object",
+  "required": ["meta", "config", "games"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "version", "language", "description", "contentPolicy", "scoringNote"],
+      "additionalProperties": false,
+      "properties": {
+        "title": {"type": "string", "const": "ViraJogo"},
+        "version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "language": {"type": "string", "const": "pt-BR"},
+        "description": {"type": "string", "minLength": 10},
+        "contentPolicy": {
+          "type": "object",
+          "required": ["audience", "avoid", "note"],
+          "additionalProperties": false,
+          "properties": {
+            "audience": {"type": "string", "minLength": 1},
+            "avoid": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+            "note": {"type": "string", "minLength": 1}
+          }
+        },
+        "scoringNote": {"type": "string", "minLength": 1}
+      }
+    },
+    "config": {
+      "type": "object",
+      "required": ["teams", "scoring", "durations", "timers", "rules"],
+      "additionalProperties": false,
+      "properties": {
+        "teams": {
+          "type": "object",
+          "required": ["min", "max", "default", "defaultNames"],
+          "additionalProperties": false,
+          "properties": {
+            "min": {"type": "integer", "minimum": 1},
+            "max": {"type": "integer", "minimum": 2},
+            "default": {"type": "integer", "minimum": 1},
+            "defaultNames": {"type": "array", "minItems": 2, "items": {"type": "string", "minLength": 1}}
+          }
+        },
+        "scoring": {
+          "type": "object",
+          "required": ["pointsToWin", "pointsPerCorrect", "exactAnswerBonus", "maxRoundPoints", "allowPenalties", "penaltyPoints", "quizPoints", "note"],
+          "additionalProperties": false,
+          "properties": {
+            "pointsToWin": {"type": "integer", "minimum": 1},
+            "pointsPerCorrect": {"type": "integer", "minimum": 1},
+            "exactAnswerBonus": {"type": "integer", "minimum": 0},
+            "maxRoundPoints": {"type": "integer", "minimum": 1},
+            "allowPenalties": {"type": "boolean"},
+            "penaltyPoints": {"type": "integer", "minimum": 0},
+            "quizPoints": {
+              "type": "object",
+              "required": ["facil", "medio", "dificil"],
+              "additionalProperties": false,
+              "properties": {
+                "facil": {"type": "integer", "minimum": 1},
+                "medio": {"type": "integer", "minimum": 1},
+                "dificil": {"type": "integer", "minimum": 1}
+              }
+            },
+            "note": {"type": "string", "minLength": 1}
+          }
+        },
+        "durations": {
+          "type": "object",
+          "required": ["short", "default", "long", "sessionDefaultMinutes"],
+          "additionalProperties": false,
+          "properties": {
+            "short": {"type": "string", "minLength": 1},
+            "default": {"type": "string", "minLength": 1},
+            "long": {"type": "string", "minLength": 1},
+            "sessionDefaultMinutes": {"type": "integer", "minimum": 1}
+          }
+        },
+        "timers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["default", "min", "max"],
+            "additionalProperties": false,
+            "properties": {
+              "default": {"type": "integer", "minimum": 5},
+              "min": {"type": "integer", "minimum": 5},
+              "max": {"type": "integer", "minimum": 10}
+            }
+          }
+        },
+        "rules": {
+          "type": "object",
+          "required": ["allowSkip", "skipsPerRound", "showHints", "shuffleDeck", "revealMode", "difficultyOrder", "difficultyLabels"],
+          "additionalProperties": false,
+          "properties": {
+            "allowSkip": {"type": "boolean"},
+            "skipsPerRound": {"type": "integer", "minimum": 0},
+            "showHints": {"type": "boolean"},
+            "shuffleDeck": {"type": "boolean"},
+            "revealMode": {"type": "string", "enum": ["manual", "automatic"]},
+            "difficultyOrder": {"type": "array", "items": {"type": "string", "enum": ["facil", "medio", "dificil"]}},
+            "difficultyLabels": {"type": "object", "additionalProperties": {"type": "string"}}
+          }
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "description": "Resumo declarativo das regras verificadas por validate.py.",
+      "properties": {
+        "schema": {"type": "string"},
+        "requiredCardFields": {"type": "array", "items": {"type": "string"}},
+        "uniqueIds": {"type": "array", "items": {"type": "string"}},
+        "difficulties": {"type": "array", "items": {"type": "string"}},
+        "ageRanges": {"type": "array", "items": {"type": "string"}},
+        "cardTypes": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "games": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/definitions/game"}
+    }
+  },
+  "definitions": {
+    "game": {
+      "type": "object",
+      "required": ["id", "title", "subtitle", "icon", "color", "category", "players", "duration", "difficulty", "ageRange", "objective", "setup", "steps", "scoring", "deck"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "title": {"type": "string", "minLength": 1},
+        "subtitle": {"type": "string", "minLength": 1},
+        "icon": {"type": "string", "minLength": 1},
+        "color": {"type": "string", "minLength": 1},
+        "category": {"type": "string", "minLength": 1},
+        "players": {"type": "string", "minLength": 1},
+        "duration": {"type": "string", "minLength": 1},
+        "difficulty": {"type": "string", "minLength": 1},
+        "ageRange": {"type": "string", "enum": ["6+", "8+", "10+", "12+"]},
+        "objective": {"type": "string", "minLength": 1},
+        "setup": {"type": "string", "minLength": 1},
+        "steps": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "scoring": {"type": "string", "minLength": 1},
+        "variant": {"type": "string", "minLength": 1},
+        "deck": {"$ref": "#/definitions/deck"}
+      }
+    },
+    "deck": {
+      "type": "object",
+      "required": ["id", "name", "description", "cardCount", "categories", "difficultyMix", "cards"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-deck$"},
+        "name": {"type": "string", "minLength": 1},
+        "description": {"type": "string", "minLength": 1},
+        "cardCount": {"type": "integer", "minimum": 1},
+        "categories": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "difficultyMix": {
+          "type": "object",
+          "required": ["facil", "medio", "dificil"],
+          "additionalProperties": false,
+          "properties": {
+            "facil": {"type": "integer", "minimum": 0},
+            "medio": {"type": "integer", "minimum": 0},
+            "dificil": {"type": "integer", "minimum": 0}
+          }
+        },
+        "cards": {"type": "array", "minItems": 150, "items": {"$ref": "#/definitions/card"}}
+      }
+    },
+    "card": {
+      "type": "object",
+      "required": ["id", "type", "category", "difficulty", "ageRange", "theme", "estimatedDuration", "content"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*-(\\d{3})$"},
+        "type": {
+          "type": "string",
+          "enum": ["mimica", "proibida", "quem-sou", "respostas", "limite", "notas", "onde-estou", "mega-senha", "eu-duvido"]
+        },
+        "category": {"type": "string", "minLength": 1},
+        "difficulty": {"type": "string", "enum": ["facil", "medio", "dificil"]},
+        "ageRange": {"type": "string", "enum": ["6+", "8+", "10+", "12+"]},
+        "theme": {"type": "string", "minLength": 1},
+        "estimatedDuration": {"type": "integer", "minimum": 10, "maximum": 300},
+        "content": {"type": "object"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"type": {"const": "mimica"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentMimica"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "proibida"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentProibida"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "quem-sou"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentQuemSou"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "respostas"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentRespostas"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "limite"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentLimite"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "notas"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentNotas"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "onde-estou"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentOndeEstou"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "mega-senha"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentMegaSenha"}}}
+        },
+        {
+          "if": {"properties": {"type": {"const": "eu-duvido"}}},
+          "then": {"properties": {"content": {"$ref": "#/definitions/contentEuDuvido"}}}
+        }
+      ]
+    },
+    "contentMimica": {
+      "type": "object",
+      "required": ["prompt"],
+      "additionalProperties": false,
+      "properties": {"prompt": {"type": "string", "minLength": 1}}
+    },
+    "contentProibida": {
+      "type": "object",
+      "required": ["prompt", "forbidden", "hint"],
+      "additionalProperties": false,
+      "properties": {
+        "prompt": {"type": "string", "minLength": 1},
+        "forbidden": {"type": "array", "minItems": 3, "items": {"type": "string", "minLength": 1}},
+        "hint": {"type": "string", "minLength": 1}
+      }
+    },
+    "contentQuemSou": {
+      "type": "object",
+      "required": ["identity", "hint"],
+      "additionalProperties": false,
+      "properties": {
+        "identity": {"type": "string", "minLength": 1},
+        "hint": {"type": "string", "minLength": 1}
+      }
+    },
+    "contentRespostas": {
+      "type": "object",
+      "required": ["question", "answer", "points"],
+      "additionalProperties": false,
+      "properties": {
+        "question": {"type": "string", "minLength": 1},
+        "answer": {"type": "string", "minLength": 1},
+        "points": {"type": "integer", "minimum": 100, "maximum": 500},
+        "explanation": {"type": "string", "minLength": 1}
+      }
+    },
+    "contentLimite": {
+      "type": "object",
+      "required": ["question", "answer", "unit", "fact"],
+      "additionalProperties": false,
+      "properties": {
+        "question": {"type": "string", "minLength": 1},
+        "answer": {"type": "number"},
+        "unit": {"type": "string", "minLength": 1},
+        "fact": {"type": "string", "minLength": 1}
+      }
+    },
+    "contentNotas": {
+      "type": "object",
+      "required": ["prompt", "axis"],
+      "additionalProperties": false,
+      "properties": {
+        "prompt": {"type": "string", "minLength": 1},
+        "axis": {"type": "string", "minLength": 1}
+      }
+    },
+    "contentOndeEstou": {
+      "type": "object",
+      "required": ["place", "clues", "extra"],
+      "additionalProperties": false,
+      "properties": {
+        "place": {"type": "string", "minLength": 1},
+        "clues": {"type": "array", "minItems": 3, "items": {"type": "string", "minLength": 1}},
+        "extra": {"type": "string", "minLength": 1}
+      }
+    },
+    "contentMegaSenha": {
+      "type": "object",
+      "required": ["password"],
+      "additionalProperties": false,
+      "properties": {
+        "password": {"type": "string", "minLength": 1},
+        "hint": {"type": "string", "minLength": 1}
+      }
+    },
+    "contentEuDuvido": {
+      "type": "object",
+      "required": ["statement", "answer", "explanation"],
+      "additionalProperties": false,
+      "properties": {
+        "statement": {"type": "string", "minLength": 1},
+        "answer": {"type": "boolean"},
+        "explanation": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}
